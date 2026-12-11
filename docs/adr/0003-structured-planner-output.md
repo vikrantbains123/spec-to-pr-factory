@@ -18,6 +18,10 @@ The spec itself is written by a user and may contain prompt-injection attempts.
 - The spec is wrapped in `<spec>` tags and the system prompt says to treat it as data.
 - The CLI warns when an acceptance criterion isn't claimed by any task.
 
+## Alternatives
+
+N/A. No alternatives were formally considered for this decision.
+
 ## Consequences
 
 - The plan is machine-checkable: path safety and criteria coverage are tested in code, not by eye.
