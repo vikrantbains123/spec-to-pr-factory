@@ -1,6 +1,7 @@
 # Spec-to-PR Software Factory
 
-<!-- Badges arrive in M1: CI | CodeQL | coverage -->
+[![CI](https://github.com/vikrantbains123/spec-to-pr-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/vikrantbains123/spec-to-pr-factory/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/vikrantbains123/spec-to-pr-factory/actions/workflows/codeql.yml/badge.svg)](https://github.com/vikrantbains123/spec-to-pr-factory/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Status: building in public](https://img.shields.io/badge/status-building%20in%20public-orange)
 
@@ -49,7 +50,9 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/vikrantbains123/spec-to-pr-factory
 cd spec-to-pr-factory
 uv sync            # create .venv and install dependencies
-uv run pytest      # run the tests
+uv run pytest      # run the tests (fails under 80% coverage)
+uv run ruff check . && uv run ruff format --check .   # lint + format
+uv run mypy        # strict type check
 uv run factory --help
 ```
 
@@ -58,6 +61,7 @@ uv run factory --help
 - [Roadmap and milestones](docs/ROADMAP.md)
 - [Architecture: high-level and low-level design](docs/architecture.md)
 - [Architecture Decision Records](docs/adr/)
+- [GitHub setup: rulesets, CI gates, permissions](docs/github-setup.md)
 - [Installing the factory in your repo](docs/install.md) (planned)
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 

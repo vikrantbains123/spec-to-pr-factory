@@ -10,7 +10,9 @@ Read `docs/architecture.md` for the design and `docs/ROADMAP.md` for the current
 ## Commands
 
 - Install: `uv sync`
-- Test: `uv run pytest`
+- Test: `uv run pytest` (coverage gate 80%)
+- Lint: `uv run ruff check . && uv run ruff format --check .`
+- Types: `uv run mypy` (strict)
 - CLI: `uv run factory --help`
 
 ## Conventions

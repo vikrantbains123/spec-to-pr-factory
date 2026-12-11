@@ -21,11 +21,15 @@ Thanks for your interest! This project is built in public, one milestone at a ti
 
 ```bash
 uv sync
+uv run ruff check . && uv run ruff format --check .
+uv run mypy
 uv run pytest
 ```
+
+These are the same checks CI runs. A PR cannot merge until `lint`, `typecheck`, `test` and CodeQL are green.
 
 ## Code style
 
 - Python 3.12+, type hints everywhere.
-- Lint and format with ruff, type check with mypy (enforced in CI from milestone M1).
+- Lint and format with ruff, type check with mypy in strict mode, coverage of at least 80%.
 - Tests live in `tests/` and mirror the `src/factory/` layout.
