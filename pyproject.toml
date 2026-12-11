@@ -37,6 +37,7 @@ addopts = "--cov=factory --cov-report=term-missing --cov-fail-under=80"
 [tool.coverage.run]
 branch = true
 source = ["factory"]
+omit = ["*/tests/*"]
 
 [tool.ruff]
 line-length = 100
@@ -48,7 +49,8 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]  # assert is fine in tests
+"target/tests/**" = ["S101"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "target"]

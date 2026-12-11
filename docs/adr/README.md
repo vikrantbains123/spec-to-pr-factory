@@ -15,3 +15,4 @@ To write a new one, copy [0000-template.md](0000-template.md).
 | [0001](0001-own-agent-loop.md) | Build our own agent loop on the Claude Messages API | Accepted |
 | [0002](0002-cost-ledger-and-fallbacks.md) | Record cost in one client wrapper, and opt into refusal fallbacks | Accepted |
 | [0003](0003-structured-planner-output.md) | The planner returns a typed Plan via structured outputs | Accepted |
+| [0004](0004-sandboxed-tool-loop.md) | The coder works through four sandboxed tools in a bounded loop | Accepted |

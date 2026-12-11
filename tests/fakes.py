@@ -15,14 +15,17 @@ def make_message(
     cache_write: int = 0,
     stop_reason: str = "end_turn",
     iterations: list[dict[str, Any]] | None = None,
+    content: list[dict[str, Any]] | None = None,
 ) -> BetaMessage:
+    if content is None:
+        content = [{"type": "text", "text": text}] if stop_reason != "refusal" else []
     return BetaMessage.model_validate(
         {
             "id": "msg_test",
             "type": "message",
             "role": "assistant",
             "model": model,
-            "content": [{"type": "text", "text": text}] if stop_reason != "refusal" else [],
+            "content": content,
             "stop_reason": stop_reason,
             "stop_sequence": None,
             "usage": {
@@ -46,3 +49,12 @@ class FakeMessages:
     def create(self, **kwargs: Any) -> BetaMessage:
         self.requests.append(kwargs)
         return self._responses.pop(0)
+
+
+def tool_use(name: str, tool_input: dict[str, Any], block_id: str = "toolu_1") -> dict[str, Any]:
+    return {"type": "tool_use", "id": block_id, "name": name, "input": tool_input}
+
+
+def tool_turn(*blocks: dict[str, Any]) -> BetaMessage:
+    """A response in which Claude asks to call one or more tools."""
+    return make_message(stop_reason="tool_use", content=list(blocks))

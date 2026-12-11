@@ -13,6 +13,7 @@ Read `docs/architecture.md` for the design and `docs/ROADMAP.md` for the current
 - Test: `uv run pytest` (coverage gate 80%)
 - Lint: `uv run ruff check . && uv run ruff format --check .`
 - Types: `uv run mypy` (strict)
+- Target project tests: `uv run pytest target -o addopts= --cov=target --cov-fail-under=80`
 - CLI: `uv run factory --help`
 
 ## Conventions
