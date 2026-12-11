@@ -37,7 +37,7 @@ Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 - Add `CONTRIBUTING.md`, PR template, issue templates, `CODEOWNERS`.
 - Turn on a **ruleset** for `main`: require PRs, block force pushes.
 
-### M1. CI gates on hand-written code (no AI yet)
+### M1. CI gates on hand-written code (no AI yet) ✅
 **You learn:** GitHub Actions, required status checks, why gates matter.
 - `ci.yml`: ruff, mypy, pytest with `--cov-fail-under=80`.
 - `codeql.yml`: CodeQL for Python.
