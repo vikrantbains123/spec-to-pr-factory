@@ -1,7 +1,14 @@
 # Architecture Decision Records
 
-An ADR records one significant design decision: the context, the choice, and its consequences.
-They are numbered and never deleted; a later ADR can supersede an earlier one.
+An ADR records one significant design decision. Every ADR here has the same four sections:
+
+1. **Context**: the problem and the forces at play.
+2. **Decision**: what we chose.
+3. **Alternatives**: other options and why they were not chosen (`N/A` if none were considered).
+4. **Consequences**: what gets better, what gets worse, and what to revisit.
+
+ADRs are numbered and never deleted; a later ADR can supersede an earlier one.
+To write a new one, copy [0000-template.md](0000-template.md).
 
 | ADR | Title | Status |
 |---|---|---|

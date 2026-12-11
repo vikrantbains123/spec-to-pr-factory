@@ -6,15 +6,17 @@
 ## Context
 
 The factory needs agents that call tools (read and write files, run tests) in a loop until a task is done.
-Options:
-
-1. **Own loop on the Messages API**: we write the `tool_use` loop with the Anthropic Python SDK.
-2. **Claude Managed Agents**: Anthropic hosts the loop and a sandbox container per session.
-3. **Claude Agent SDK**: the Claude Code harness as a library, with built-in file and shell tools.
 
 ## Decision
 
-Use option 1, our own loop on the Messages API.
+Write our own agent loop on the Messages API: our code runs the `tool_use` loop with the Anthropic Python SDK.
+
+## Alternatives
+
+- **Claude Managed Agents**: Anthropic hosts the loop and a sandbox container per session.
+  Rejected for now: less visibility into each step and token, and it is a beta service.
+- **Claude Agent SDK**: the Claude Code harness as a library, with built-in file and shell tools.
+  Rejected for now: it hides the loop we want to learn from and explain.
 
 ## Consequences
 
