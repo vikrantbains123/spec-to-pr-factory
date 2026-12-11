@@ -20,3 +20,7 @@ class AgentSettings(BaseModel):
     max_tokens: int = Field(default=16_000, gt=0)
     # Claude Opus 5.5 defaults to "medium"; we set it explicitly so runs are reproducible.
     effort: Effort = "medium"
+
+
+# The only directory agents may write to.
+TARGET_DIR = "target"
