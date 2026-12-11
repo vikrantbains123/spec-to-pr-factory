@@ -89,3 +89,33 @@ def test_code_command_plans_then_codes(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert "Coder finished in 2 turns" in result.stdout
     assert "- target/textutils.py" in result.stdout
     assert "| coder | 2 |" in result.stdout and "| planner | 1 |" in result.stdout
+
+
+def test_run_command_reports_verification(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from factory.llm.client import LLMClient
+    from factory.pipeline import orchestrator
+    from factory.pipeline.verifier import CheckOutcome, VerificationReport
+    from tests.agents.test_planner import PLAN_JSON
+    from tests.fakes import FakeMessages, make_message
+
+    responses = FakeMessages(
+        make_message(text=PLAN_JSON), make_message(text="tests"), make_message(text="code")
+    )
+    monkeypatch.setattr(
+        LLMClient, "from_env", staticmethod(lambda ledger: LLMClient(responses, ledger))
+    )
+    red = VerificationReport(checks=[CheckOutcome(name="pytest", passed=False, output="x")])
+    monkeypatch.setattr(orchestrator, "verify", lambda root, runner: red)
+    (tmp_path / "target").mkdir()
+    spec = tmp_path / "s.md"
+    spec.write_text("## Summary\nS\n## Requirements\n- R\n## Acceptance criteria\n- A\n")
+
+    result = CliRunner().invoke(
+        app,
+        ["run", "--spec", str(spec), "--repo-root", str(tmp_path), "--max-repair-rounds", "1"],
+    )
+
+    assert result.exit_code == 1
+    assert "Verification after 1 round(s)" in result.stdout
+    assert "pytest ❌" in result.stdout
+    assert "still failing" in result.output

@@ -58,7 +58,7 @@ Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 - `Spec` and `Plan` Pydantic models.
 - Planner agent turns a spec into a plan (files to touch, tasks, acceptance criteria) using structured output.
 
-### M4. Coder agent with a sandboxed tool loop
+### M4. Coder agent with a sandboxed tool loop ✅
 **You learn:** tool use, the agent loop, sandboxing.
 - Tools: `list_dir`, `read_file`, `write_file`, `run_command` (allow-listed: pytest, ruff).
 - Workspace sandbox: every path is resolved and must stay inside the target directory.

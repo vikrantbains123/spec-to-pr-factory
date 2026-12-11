@@ -201,6 +201,7 @@ Rules the loop enforces:
 
 | Threat | Mitigation |
 |---|---|
+| Coder weakens the tests it is judged by | Test-writer output is a protected path for the coder; the test writer may only write `target/tests/` |
 | Agent writes outside the project | `Sandbox.resolve()` rejects any path that is not inside `target/` after resolving symlinks and `..` |
 | Agent runs arbitrary commands | `run_check` only accepts a check name (`pytest`, `ruff_check`, `ruff_format`, `mypy`); each maps to a fixed argument list, run without a shell and with credential-like environment variables removed |
 | Prompt injection in the spec | Spec is wrapped as untrusted data; agents cannot reach secrets or the network; output still has to pass gates and human review |
