@@ -30,7 +30,7 @@ in an interview ("here is the PR where I added the coverage gate").
 
 Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 
-### M0. Repo and GitHub foundations
+### M0. Repo and GitHub foundations ✅
 **You learn:** repos, branches, commits, PRs, `main` protection.
 - Create the repo `spec-to-pr-factory` (public) with README, MIT license, Python `.gitignore`.
 - Clone it, create branch `chore/project-skeleton`, add the folder structure, open your first PR, merge it.
