@@ -32,7 +32,9 @@ flowchart LR
 
 A pull request with a failing test: five checks pass, `test` fails, and GitHub blocks the merge.
 
-![A PR blocked by the required test check](docs/images/gate-blocked.png)
+![Checks on a PR: five pass, test fails](docs/images/gate-blocked.png)
+
+![The PR page: required checks failing, merge button disabled](docs/images/merge-blocked.png)
 
 ## Features (target)
 
