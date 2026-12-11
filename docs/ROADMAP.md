@@ -45,7 +45,7 @@ Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 - Make the checks **required** in the ruleset.
 - Exercise: open a PR with a failing test on purpose and watch the merge get blocked. Screenshot it for the README.
 
-### M2. First Claude call + cost tracker
+### M2. First Claude call + cost tracker ✅
 **You learn:** the Messages API, tokens, pricing, prompt caching.
 - `llm/client.py`: thin wrapper around `anthropic.Anthropic()` that records `usage` on every call.
 - `cost/pricing.py` + `cost/ledger.py`: price table, per-call records, per-run totals.

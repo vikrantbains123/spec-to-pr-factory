@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from typer.testing import CliRunner
 
@@ -26,3 +28,39 @@ def test_ping_prints_reply_and_cost_report(monkeypatch: "pytest.MonkeyPatch") ->
     assert result.exit_code == 0, result.output
     assert "Hi factory!" in result.stdout
     assert "| ping | 1 |" in result.stdout
+
+
+def _fake_llm(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
+    from factory.cost.ledger import RunLedger
+    from factory.llm.client import LLMClient
+    from tests.fakes import FakeMessages, make_message
+
+    def fake_from_env(ledger: RunLedger) -> LLMClient:
+        return LLMClient(FakeMessages(make_message(text=text)), ledger)
+
+    monkeypatch.setattr(LLMClient, "from_env", staticmethod(fake_from_env))
+
+
+def test_plan_command_prints_plan_and_cost(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from tests.agents.test_planner import PLAN_JSON
+
+    _fake_llm(monkeypatch, PLAN_JSON)
+    spec = tmp_path / "s.md"
+    spec.write_text("## Summary\nS\n## Requirements\n- R\n## Acceptance criteria\n- A\n")
+
+    result = CliRunner().invoke(app, ["plan", "--spec", str(spec)])
+
+    assert result.exit_code == 0, result.output
+    assert "**T1** Implement slugify." in result.stdout
+    assert "| planner | 1 |" in result.stdout
+    assert "not covered by any task" in result.output  # "A" isn't in the fake plan
+
+
+def test_plan_command_rejects_invalid_spec(tmp_path: Path) -> None:
+    spec = tmp_path / "bad.md"
+    spec.write_text("no sections here")
+
+    result = CliRunner().invoke(app, ["plan", "--spec", str(spec)])
+
+    assert result.exit_code == 2
+    assert "Invalid spec" in result.output
