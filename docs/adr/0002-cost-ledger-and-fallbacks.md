@@ -20,6 +20,10 @@ which would stall a factory run.
    Because each attempt is billed at its own model's price, the client records every entry in
    `usage.iterations` separately, flagged `fallback=True` where relevant.
 
+## Alternatives
+
+N/A. No alternatives were formally considered for this decision.
+
 ## Consequences
 
 - Cost tracking is impossible to forget, and easy to unit test with a fake client.
