@@ -56,6 +56,13 @@ uv run mypy        # strict type check
 uv run factory --help
 ```
 
+### Your first Claude call
+
+```bash
+ant auth login                 # or: export ANTHROPIC_API_KEY=...
+uv run factory ping            # one call to claude-opus-5-5, prints the reply and its cost
+```
+
 ## Documentation
 
 - [Roadmap and milestones](docs/ROADMAP.md)
