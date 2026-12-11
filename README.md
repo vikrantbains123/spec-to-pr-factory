@@ -28,6 +28,12 @@ flowchart LR
 3. It opens a PR with the plan, the changes and a cost report.
 4. The PR must pass the same required checks as any human PR. A person always does the merge.
 
+### The gate in action
+
+A pull request with a failing test: five checks pass, `test` fails, and GitHub blocks the merge.
+
+![A PR blocked by the required test check](docs/images/gate-blocked.png)
+
 ## Features (target)
 
 - Multi-agent pipeline on Claude (`claude-opus-5-5` by default, configurable per agent)
