@@ -52,7 +52,7 @@ Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 - Unit tests with a fake client (no API spend in CI).
 - Add `ANTHROPIC_API_KEY` as a repo **secret**.
 
-### M3. Spec format + Planner agent
+### M3. Spec format + Planner agent ✅
 **You learn:** structured outputs, prompt design, treating input as untrusted.
 - Spec format: a GitHub **issue form** plus an equivalent Markdown file in `specs/`.
 - `Spec` and `Plan` Pydantic models.

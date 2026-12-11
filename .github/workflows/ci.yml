@@ -44,7 +44,11 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked
       # Fails the job if coverage drops below the threshold in pyproject.toml.
-      - run: uv run pytest --cov-report=xml
+      - name: Factory tests (src/factory)
+        run: uv run pytest --cov-report=xml
+      # The code the agents write lives in target/ and must pass the same 80% gate.
+      - name: Target project tests (target/)
+        run: uv run pytest target -o addopts= --cov=target --cov-report=term-missing --cov-fail-under=80
       - name: Coverage summary
         if: always()
         run: |

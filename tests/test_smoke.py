@@ -64,3 +64,28 @@ def test_plan_command_rejects_invalid_spec(tmp_path: Path) -> None:
 
     assert result.exit_code == 2
     assert "Invalid spec" in result.output
+
+
+def test_code_command_plans_then_codes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from factory.llm.client import LLMClient
+    from tests.agents.test_planner import PLAN_JSON
+    from tests.fakes import FakeMessages, make_message, tool_turn, tool_use
+
+    responses = FakeMessages(
+        make_message(text=PLAN_JSON),
+        tool_turn(tool_use("write_file", {"path": "target/textutils.py", "content": "x = 1\n"})),
+        make_message(text="Done: added textutils."),
+    )
+    monkeypatch.setattr(
+        LLMClient, "from_env", staticmethod(lambda ledger: LLMClient(responses, ledger))
+    )
+    (tmp_path / "target").mkdir()
+    spec = tmp_path / "s.md"
+    spec.write_text("## Summary\nS\n## Requirements\n- R\n## Acceptance criteria\n- A\n")
+
+    result = CliRunner().invoke(app, ["code", "--spec", str(spec), "--repo-root", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output
+    assert "Coder finished in 2 turns" in result.stdout
+    assert "- target/textutils.py" in result.stdout
+    assert "| coder | 2 |" in result.stdout and "| planner | 1 |" in result.stdout

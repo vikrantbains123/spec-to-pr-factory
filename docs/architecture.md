@@ -202,7 +202,7 @@ Rules the loop enforces:
 | Threat | Mitigation |
 |---|---|
 | Agent writes outside the project | `Sandbox.resolve()` rejects any path that is not inside `target/` after resolving symlinks and `..` |
-| Agent runs arbitrary commands | `run_command` only allows an allow-list (`pytest`, `ruff`, `mypy`) with fixed arguments |
+| Agent runs arbitrary commands | `run_check` only accepts a check name (`pytest`, `ruff_check`, `ruff_format`, `mypy`); each maps to a fixed argument list, run without a shell and with credential-like environment variables removed |
 | Prompt injection in the spec | Spec is wrapped as untrusted data; agents cannot reach secrets or the network; output still has to pass gates and human review |
 | Secrets leaking | `ANTHROPIC_API_KEY` is a repo secret, only exposed to the factory job; workflow uses least-privilege `permissions:` |
 | Runaway cost | Per-run dollar budget enforced by the ledger before each call |
