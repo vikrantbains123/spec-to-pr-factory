@@ -1,0 +1,42 @@
+name: Factory spec
+description: Describe a change for the factory to build. Add the `factory` label to start a run.
+title: "[spec] "
+labels: [spec]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the spec like you would for a teammate. Clear acceptance criteria make better tests.
+        The factory starts when a maintainer adds the `factory` label.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What should be built, in one or two sentences?
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements
+      description: One requirement per line.
+      placeholder: |
+        - Add a `slugify(text: str) -> str` function to `target/textutils.py`
+        - Lowercase the text and replace runs of non-alphanumerics with a single hyphen
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable statements. The test-writer agent turns each one into tests.
+      placeholder: |
+        - `slugify("Hello, World!")` returns `"hello-world"`
+        - Leading and trailing hyphens are removed
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Anything the factory should not change.
