@@ -115,7 +115,60 @@ def test_run_command_reports_verification(monkeypatch: pytest.MonkeyPatch, tmp_p
         ["run", "--spec", str(spec), "--repo-root", str(tmp_path), "--max-repair-rounds", "1"],
     )
 
-    assert result.exit_code == 1
+    assert result.exit_code == 3
     assert "Verification after 1 round(s)" in result.stdout
     assert "pytest ❌" in result.stdout
     assert "still failing" in result.output
+
+
+def test_run_from_issue_json_writes_pr_files(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import json
+
+    from factory.llm.client import LLMClient
+    from factory.pipeline import orchestrator
+    from factory.pipeline.verifier import CheckOutcome, VerificationReport
+    from tests.agents.test_planner import PLAN_JSON
+    from tests.fakes import FakeMessages, make_message
+    from tests.spec.test_parser import ISSUE_FORM_BODY
+
+    responses = FakeMessages(
+        make_message(text=PLAN_JSON), make_message(text="tests"), make_message(text="code")
+    )
+    monkeypatch.setattr(
+        LLMClient, "from_env", staticmethod(lambda ledger: LLMClient(responses, ledger))
+    )
+    green = VerificationReport(checks=[CheckOutcome(name="pytest", passed=True, output="ok")])
+    monkeypatch.setattr(orchestrator, "verify", lambda root, runner: green)
+    (tmp_path / "target").mkdir()
+    issue = tmp_path / "issue.json"
+    issue.write_text(json.dumps({"number": 5, "title": "[spec] Slugify", "body": ISSUE_FORM_BODY}))
+    out = tmp_path / "out"
+
+    result = CliRunner().invoke(
+        app,
+        ["run", "--issue-json", str(issue), "--repo-root", str(tmp_path), "--out-dir", str(out)],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert (out / "branch.txt").read_text().strip() == "factory/5-slugify"
+    assert (out / "pr_body.md").read_text().startswith("Closes #5")
+
+
+def test_run_needs_a_spec_or_an_issue() -> None:
+    result = CliRunner().invoke(app, ["run"])
+    assert result.exit_code == 2
+    assert "--spec or --issue-json" in result.output
+
+
+def test_run_rejects_an_issue_without_a_valid_spec(tmp_path: Path) -> None:
+    import json
+
+    issue = tmp_path / "issue.json"
+    issue.write_text(json.dumps({"number": 1, "title": "t", "body": "no sections"}))
+
+    result = CliRunner().invoke(app, ["run", "--issue-json", str(issue)])
+
+    assert result.exit_code == 2
+    assert "Invalid spec" in result.output

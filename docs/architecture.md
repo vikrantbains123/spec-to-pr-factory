@@ -230,8 +230,8 @@ Outputs:
 | Setting | Value |
 |---|---|
 | Ruleset on `main` | Require PR, 1 approval, required checks: `lint`, `typecheck`, `test`, `CodeQL`; block force push and deletion |
-| Secrets | `ANTHROPIC_API_KEY` |
-| Factory workflow permissions | `contents: write`, `pull-requests: write`, `issues: write`; everything else none |
+| Secrets | `ANTHROPIC_API_KEY`, `FACTORY_APP_PRIVATE_KEY` (plus variable `FACTORY_APP_CLIENT_ID`) |
+| Factory workflow permissions | `GITHUB_TOKEN`: `contents: read` only. Writes use a GitHub App token scoped to contents, issues and pull requests (see ADR 0006) |
 | CI workflow permissions | `contents: read` |
 | Dependabot | Weekly, pip and github-actions |
 

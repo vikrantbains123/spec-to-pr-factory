@@ -64,7 +64,7 @@ Each milestone is one branch and one PR. Roughly 1 to 3 hours each.
 - Workspace sandbox: every path is resolved and must stay inside the target directory.
 - Iteration and token budgets so a run can't loop forever.
 
-### M5. Test-writer agent + verify-and-repair loop
+### M5. Test-writer agent + verify-and-repair loop ✅
 **You learn:** multi-agent design, separation of duties.
 - A separate Test-writer agent writes tests from the acceptance criteria (the coder does not grade its own homework).
 - Verifier runs ruff, mypy and pytest locally; failures go back to the coder, up to N rounds.
