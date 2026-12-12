@@ -80,6 +80,7 @@ uv run factory run --spec specs/examples/slugify.md    # full pipeline: plan, te
 - [Architecture: high-level and low-level design](docs/architecture.md)
 - [Architecture Decision Records](docs/adr/)
 - [GitHub setup: rulesets, CI gates, permissions](docs/github-setup.md)
+- [Setting up the factory workflow (GitHub App, secrets, label)](docs/factory-setup.md)
 - [Installing the factory in your repo](docs/install.md) (planned)
 - [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
