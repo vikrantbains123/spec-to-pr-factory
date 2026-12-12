@@ -57,15 +57,54 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
 ]
 
 
+class ToolPermissionError(PermissionError):
+    """The tool call is inside the sandbox but not allowed for this agent."""
+
+
 class ToolRegistry:
-    def __init__(self, sandbox: Sandbox, runner: Runner = _subprocess_runner) -> None:
+    """Runs tool calls for one agent, with that agent's permissions.
+
+    - `write_prefix`: the agent may only write files under this directory.
+    - `protected_paths`: files the agent may read but never overwrite.
+    - `allowed_checks`: the checks the agent may run (others are hidden from it).
+    """
+
+    def __init__(
+        self,
+        sandbox: Sandbox,
+        runner: Runner = _subprocess_runner,
+        *,
+        write_prefix: str | None = None,
+        protected_paths: set[str] | None = None,
+        allowed_checks: tuple[str, ...] = tuple(CHECKS),
+    ) -> None:
         self.sandbox = sandbox
         self._runner = runner
+        self._write_prefix = write_prefix.rstrip("/") + "/" if write_prefix else None
+        self._protected = {self._normalise(p) for p in protected_paths or set()}
+        self._allowed_checks = allowed_checks
         self.files_written: set[str] = set()
 
     @property
     def definitions(self) -> list[dict[str, Any]]:
-        return TOOL_DEFINITIONS
+        defs = [dict(d) for d in TOOL_DEFINITIONS]
+        for d in defs:
+            if d["name"] == "run_check":
+                d["input_schema"] = _schema(
+                    {"name": {"type": "string", "enum": list(self._allowed_checks)}}
+                )
+        return defs
+
+    def _normalise(self, path: str) -> str:
+        return self.sandbox.relative(self.sandbox.resolve(path))
+
+    def _check_write_allowed(self, path: str) -> str:
+        rel = self._normalise(path)
+        if self._write_prefix and not rel.startswith(self._write_prefix):
+            raise ToolPermissionError(f"You may only write files under {self._write_prefix}")
+        if rel in self._protected:
+            raise ToolPermissionError(f"{rel} is protected; you may read it but not change it")
+        return rel
 
     def dispatch(self, name: str, tool_input: dict[str, Any]) -> ToolOutcome:
         """Run one tool call. Errors come back as data so the model can correct itself."""
@@ -74,6 +113,7 @@ class ToolRegistry:
         except (
             fs_tools.ToolError,
             SandboxViolationError,
+            ToolPermissionError,
             ValidationError,
             ValueError,
             KeyError,
@@ -87,10 +127,13 @@ class ToolRegistry:
             case "read_file":
                 return fs_tools.read_file(self.sandbox, str(args["path"]))
             case "write_file":
-                result = fs_tools.write_file(self.sandbox, str(args["path"]), str(args["content"]))
-                self.files_written.add(str(args["path"]))
+                rel = self._check_write_allowed(str(args["path"]))
+                result = fs_tools.write_file(self.sandbox, rel, str(args["content"]))
+                self.files_written.add(rel)
                 return result
             case "run_check":
+                if args["name"] not in self._allowed_checks:
+                    raise ToolPermissionError(f"Check {args['name']!r} is not available to you")
                 return run_check(str(args["name"]), self.repo_root, self._runner).summary()
             case _:
                 raise ValueError(f"Unknown tool {name!r}")

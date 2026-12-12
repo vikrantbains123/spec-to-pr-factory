@@ -13,6 +13,7 @@ from factory.config import AgentSettings
 from factory.cost.ledger import RunLedger
 from factory.cost.report import markdown_report
 from factory.llm.client import LLMClient
+from factory.pipeline.orchestrator import DEFAULT_REPAIR_ROUNDS, Orchestrator
 from factory.spec.models import Spec
 from factory.spec.parser import SpecParseError, parse_spec
 from factory.tools.registry import ToolRegistry
@@ -98,6 +99,38 @@ def code(
         typer.echo(f"- {f}")
     typer.echo("")
     typer.echo(markdown_report(ledger))
+
+
+@app.command()
+def run(
+    spec: Annotated[Path, typer.Option(exists=True, dir_okay=False, help="Spec Markdown file.")],
+    repo_root: Annotated[Path, typer.Option(file_okay=False, help="Repository root.")] = Path("."),
+    max_cost_usd: Annotated[
+        float, typer.Option(help="Stop if the run would cost more than this.")
+    ] = 3.00,
+    max_repair_rounds: Annotated[int, typer.Option(min=1, max=10)] = DEFAULT_REPAIR_ROUNDS,
+) -> None:
+    """Full pipeline: plan, write tests, write code, verify, and repair until checks pass."""
+    parsed = _load_spec(spec)
+    ledger = RunLedger(run_id=f"run-{uuid.uuid4().hex[:8]}", max_cost_usd=max_cost_usd)
+    orchestrator = Orchestrator(
+        LLMClient.from_env(ledger), repo_root, max_repair_rounds=max_repair_rounds
+    )
+
+    result = orchestrator.run(parsed)
+
+    typer.echo(plan_to_markdown(result.plan))
+    typer.echo(f"\n### Verification after {result.rounds} round(s)\n")
+    typer.echo(result.verification.summary_line())
+    typer.echo("\nFiles written:")
+    for f in result.files_written:
+        marker = " (test)" if f in result.test_files else ""
+        typer.echo(f"- {f}{marker}")
+    typer.echo("")
+    typer.echo(markdown_report(ledger))
+    if not result.passed:
+        typer.echo("\nChecks still failing after the last repair round.", err=True)
+        raise typer.Exit(code=1)
 
 
 def _load_spec(path: Path) -> Spec:

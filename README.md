@@ -71,6 +71,7 @@ ant auth login                 # or: export ANTHROPIC_API_KEY=...
 uv run factory ping            # one call to claude-opus-5-5, prints the reply and its cost
 uv run factory plan --spec specs/examples/slugify.md   # spec -> plan, with its cost
 uv run factory code --spec specs/examples/slugify.md   # spec -> plan -> code in target/
+uv run factory run --spec specs/examples/slugify.md    # full pipeline: plan, tests, code, verify, repair
 ```
 
 ## Documentation
