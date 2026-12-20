@@ -1,5 +1,7 @@
 """Test doubles. Tests never call the real API."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from anthropic.types.beta import BetaMessage
@@ -46,9 +48,18 @@ class FakeMessages:
         self._responses = list(responses)
         self.requests: list[dict[str, Any]] = []
 
-    def create(self, **kwargs: Any) -> BetaMessage:
+    @contextmanager
+    def stream(self, **kwargs: Any) -> Iterator["_FakeStream"]:
         self.requests.append(kwargs)
-        return self._responses.pop(0)
+        yield _FakeStream(self._responses.pop(0))
+
+
+class _FakeStream:
+    def __init__(self, message: BetaMessage) -> None:
+        self._message = message
+
+    def get_final_message(self) -> BetaMessage:
+        return self._message
 
 
 def tool_use(name: str, tool_input: dict[str, Any], block_id: str = "toolu_1") -> dict[str, Any]:

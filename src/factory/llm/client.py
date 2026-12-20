@@ -4,6 +4,7 @@ Every response's token usage is written to the run ledger, so cost tracking
 can't be forgotten by an individual agent.
 """
 
+from contextlib import AbstractContextManager
 from typing import Any, Protocol
 
 import anthropic
@@ -15,10 +16,14 @@ from factory.config import FALLBACK_BETA, AgentSettings
 from factory.cost.ledger import RunLedger, UsageRecord
 
 
+class MessageStream(Protocol):
+    def get_final_message(self) -> BetaMessage: ...
+
+
 class MessagesAPI(Protocol):
     """The slice of `anthropic.Anthropic().beta.messages` we use. Fakes implement this in tests."""
 
-    def create(self, **kwargs: Any) -> BetaMessage: ...
+    def stream(self, **kwargs: Any) -> AbstractContextManager[MessageStream]: ...
 
 
 class RefusalError(RuntimeError):
@@ -37,8 +42,14 @@ class LLMClient:
     @classmethod
     def from_env(cls, ledger: RunLedger) -> "LLMClient":
         """Build a real client. Credentials come from ANTHROPIC_API_KEY or `ant auth login`."""
-        sdk: Any = anthropic.Anthropic()
-        return cls(sdk.beta.messages, ledger)
+        return cls.from_sdk(anthropic.Anthropic(), ledger)
+
+    @classmethod
+    def from_sdk(cls, sdk: anthropic.Anthropic, ledger: RunLedger) -> "LLMClient":
+        # The SDK's typed `stream()` signature is far richer than our Protocol; the
+        # contract test in tests/llm/test_real_sdk_contract.py checks they really fit.
+        messages: Any = sdk.beta.messages
+        return cls(messages, ledger)
 
     def complete(
         self,
@@ -65,7 +76,10 @@ class LLMClient:
             kwargs["tools"] = tools
         if output_schema is not None:
             kwargs["output_config"]["format"] = {"type": "json_schema", "schema": output_schema}
-        response = self._messages.create(**kwargs)
+        # Always stream: agents use large max_tokens, and the SDK refuses non-streaming
+        # requests that could run longer than its 10-minute HTTP timeout.
+        with self._messages.stream(**kwargs) as stream:
+            response = stream.get_final_message()
         self._record_usage(agent, response)
         if response.stop_reason == "refusal":
             raise RefusalError(f"{agent}: request declined ({response.stop_details})")
